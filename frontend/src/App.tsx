@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { LanguageProvider } from './LanguageContext';
 
 // --- IMPORT THE BACKGROUND IMAGE ---

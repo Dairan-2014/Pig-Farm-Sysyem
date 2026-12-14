@@ -28,6 +28,8 @@ export default function Inventory() {
   const [addData, setAddData] = useState({ ingredient: 'Maize', quantityKg: '' });
   const [deductData, setDeductData] = useState({ ingredient: '', quantityKg: '' });
 
+  const [isLocked, setIsLocked] = useState(false);
+
   const fetchData = () => {
     axios.get(`${API}/inventory`).then(res => setInventory(res.data)).catch(console.error);
     axios.get(`${API}/ingredients`).then(res => setIngredients(res.data)).catch(console.error);
@@ -61,27 +63,10 @@ export default function Inventory() {
       .catch(err => alert(err.response?.data?.error || "Failed to deduct stock"));
   };
 
-  const openAddModal = (ingredientName?: string) => {
-    if (ingredientName) {
-      // If clicked from the table row, lock the ingredient
-      setAddData({ ingredient: ingredientName, quantityKg: '' });
-    } else {
-      // If clicked from the top button, allow selection
-      setAddData({ ingredient: ingredients[0] || 'Maize', quantityKg: '' });
-    }
-    setIsAddOpen(true);
-  };
-
   const openDeductModal = (ingredientName: string) => {
     setDeductData({ ingredient: ingredientName, quantityKg: '' });
     setIsDeductOpen(true);
   };
-
-  // Check if the user opened this via the top button (allows change) or table row (locks ingredient)
-  const isIngredientLocked = !ingredients.includes(addData.ingredient) || addData.ingredient !== ingredients[0] || addData.ingredient !== 'Maize' ? false : false;
-  // Actually, let's just check if we are adding from the table. We'll use a simple trick: if the ingredient is passed in the openAddModal, we lock it.
-  // Since we can't pass state easily, let's use a state variable to track if it's locked.
-  const [isLocked, setIsLocked] = useState(false);
 
   const openAddModalFromTable = (ingredientName: string) => {
     setAddData({ ingredient: ingredientName, quantityKg: '' });

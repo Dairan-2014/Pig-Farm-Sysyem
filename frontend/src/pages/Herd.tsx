@@ -40,18 +40,14 @@ export default function Herd() {
   const activePigs = pigs.filter(p => p.status === 'ACTIVE');
 
   // --- SORTING LOGIC ---
-
-  // 1. Boars
   const boars = activePigs.filter(p => p.gender === 'MALE');
 
-  // 2. Mothers (Any female linked to a litter, or currently marked pregnant)
   const motherIds = litters.map(l => l.motherPigId);
   const mothers = activePigs.filter(p => 
     p.gender === 'FEMALE' && 
     (motherIds.includes(p.id) || p.breedingStatus === 'PREGNANT')
   );
 
-  // 3. Gilts (Females never served, never had a litter)
   const gilts = activePigs.filter(p => 
     p.gender === 'FEMALE' && 
     !motherIds.includes(p.id) && 
@@ -59,21 +55,15 @@ export default function Herd() {
     p.breedingStatus !== 'SERVED'
   );
 
-  // 4. Individual Piglets (Tagged, linked to litter, under 60 days old)
-  const individualPiglets = activePigs.filter(p => {
-    if (!p.litterId) return false;
-    const ageInDays = (new Date().getTime() - new Date(p.birthDate).getTime()) / (1000 * 3600 * 24);
-    return ageInDays <= 60;
-  });
+  // Removed unused individualPiglets variable
 
-  // 5. Growers (Tagged, linked to litter, over 60 days old)
   const growers = activePigs.filter(p => {
     if (!p.litterId) return false;
     const ageInDays = (new Date().getTime() - new Date(p.birthDate).getTime()) / (1000 * 3600 * 24);
     return ageInDays > 60;
   });
 
-  // --- TABLE RENDERERS ---
+  // --- TABLE RENDERER ---
   const renderPigTable = (data: any[], emptyMessage: string) => (
     <table className="data-table">
       <thead>
@@ -180,10 +170,7 @@ export default function Herd() {
         {activeTab === 'boars' && renderPigTable(boars, "No active boars found.")}
         {activeTab === 'mothers' && renderPigTable(mothers, "No mothers found.")}
         {activeTab === 'gilts' && renderPigTable(gilts, "No gilts found.")}
-        
-        {/* Special view for Nursing Litters */}
         {activeTab === 'piglets' && renderLitterTable()}
-        
         {activeTab === 'growers' && renderPigTable(growers, "No growers found. Piglets automatically move here after they are tagged and reach 2 months old.")}
       </div>
 
@@ -208,6 +195,11 @@ export default function Herd() {
                 <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1.2rem' }}>
                   KSh {selectedPig.valuation?.estimatedRevenue?.toLocaleString()}
                 </span>
+                {selectedPig.valuation?.hasWithdrawal && (
+                  <div style={{ fontSize: '0.8rem', color: '#ef4444', fontWeight: 'bold', marginTop: '5px' }}>
+                    ⚠️ Deducted (Under Withdrawal)
+                  </div>
+                )}
               </div>
             </div>
             <button onClick={() => setSelectedPig(null)} className="btn btn-secondary" style={{ width: '100%' }}>Close</button>
