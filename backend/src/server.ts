@@ -7,7 +7,7 @@ import pigRoutes from "./routes";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
 // Middleware
 app.use(cors());
@@ -24,7 +24,7 @@ app.get("/api/ping", (_req, res) => {
 // All main routes
 app.use("/api", pigRoutes);
 
-// Listen on 0.0.0.0 to allow connections from other devices (like your phone) on the same Wi-Fi
-app.listen(Number(PORT), "0.0.0.0", () => {
-  console.log(`🐖 Server running on http://localhost:${PORT}`);
+// Listen on 0.0.0.0 for cloud deployment (Render) and mobile access
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🐖 Server running on port ${PORT}`);
 });
