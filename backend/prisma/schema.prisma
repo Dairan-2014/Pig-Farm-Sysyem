@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model Pig {
   id            String   @id @default(uuid())
   tagNumber     String   @unique
@@ -19,36 +18,29 @@ model Pig {
   imageUrl      String?
   purchaseMonths   Int?     
   isServed      Boolean  @default(false)
-    // NEW: Add a specific breeding status
-  breedingStatus String  @default("Guilt") // "Guilt", "SERVED", "PREGNANT"
-
-  breedingDate  DateTime? // <-- NEW: Date she was served 
+  breedingStatus String  @default("Guilt")
+  breedingDate  DateTime?
   originFarm    String?  
-    bookings      Booking[]
-  
-  // Relations
+  targetSellingDate DateTime?
+
+  bookings      Booking[]
   motherOf      Litter[] @relation("MotherLitters")
   weights       WeightLog[]
-  
-  // Link the weaned piglet to the litter it was born in
   litter        Litter?  @relation(fields: [litterId], references: [id])
   litterId      String?
-   // NEW FIELDS
-  penLocation   String?  // <-- Make sure this is here
-  isForSale     Boolean  @default(false) // <-- Make sure this is here
-  price         Float?   // <-- Make sure this is here
-   healthRecords HealthRecord[]
-  targetSellingDate DateTime? // The date you plan to sell
+  penLocation   String?
+  isForSale     Boolean  @default(false)
+  price         Float?
+  healthRecords HealthRecord[]
 
   createdAt     DateTime @default(now())
-
 }
 
 model Litter {
   id               String   @id @default(uuid())
   birthDate        DateTime
   litterSize       Int      
-  preweaningDeaths Int      @default(0) // <-- THIS MUST BE HERE
+  preweaningDeaths Int      @default(0)
   motherBreed      String
   fatherBreed      String
   imageUrl         String?
@@ -64,7 +56,7 @@ model WeightLog {
   date          DateTime @default(now())
   weightKg      Float    
   feedRation    String?  
-  penLocation   String?  // <-- Make sure this is here only once
+  penLocation   String?
 
   pig           Pig?     @relation(fields: [pigId], references: [id])
   pigId         String?
@@ -72,11 +64,12 @@ model WeightLog {
   litter        Litter?  @relation(fields: [litterId], references: [id])
   litterId      String?
 }
+
 model Transaction {
   id          String   @id @default(uuid())
   date        DateTime @default(now())
-  type        String   // "INCOME" or "EXPENSE"
-  category    String   // "Feed", "Pig Sale", "Maintenance", "Labor", etc.
+  type        String
+  category    String
   amount      Float
   description String?
   createdAt   DateTime @default(now())
@@ -87,41 +80,43 @@ model Booking {
   date          DateTime @default(now())
   customerName  String
   customerPhone String
-  status        String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  status        String   @default("PENDING")
   
   pig           Pig      @relation(fields: [pigId], references: [id])
   pigId         String
 }
+
 model User {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
   password  String
-  role      String   // "FARMER" or "WORKER"
+  role      String
   createdAt DateTime @default(now())
 }
 
 model HealthRecord {
   id              String   @id @default(uuid())
   date            DateTime @default(now())
-  type            String   // "Vaccination", "Deworming", "Treatment", "Checkup"
-  medication      String   // e.g., "Ivomec", "Iron Injection"
-  dosage          String   // e.g., "2ml"
+  type            String
+  medication      String
+  dosage          String
   notes           String?
-  withdrawalDate  DateTime? // Date meat is safe to sell
+  withdrawalDate  DateTime?
 
   pig             Pig?     @relation(fields: [pigId], references: [id])
   pigId           String?
   
-  pen             String?  // Optional: if applied to a whole group
+  pen             String?
 }
 
 model Inventory {
   id          String   @id @default(uuid())
-  ingredient  String   @unique // e.g. "Maize", "Soya"
+  ingredient  String   @unique
   stockKg     Float    @default(0)
   updatedAt   DateTime @updatedAt
 }
+
 model HiddenIngredient {
   id         String   @id @default(uuid())
   name       String   @unique
