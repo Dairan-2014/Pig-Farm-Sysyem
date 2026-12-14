@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Pig {
+  id            String   @id @default(uuid())
+  tagNumber     String   @unique
+  origin        String   
+  breed         String
+  gender        String   
+  birthDate     DateTime
+  status        String   @default("ACTIVE")
+  imageUrl      String?
+  purchaseMonths   Int?     
+  isServed      Boolean  @default(false)
+    // NEW: Add a specific breeding status
+  breedingStatus String  @default("Guilt") // "Guilt", "SERVED", "PREGNANT"
+
+  breedingDate  DateTime? // <-- NEW: Date she was served 
+  originFarm    String?  
+    bookings      Booking[]
+  
+  // Relations
+  motherOf      Litter[] @relation("MotherLitters")
+  weights       WeightLog[]
+  
+  // Link the weaned piglet to the litter it was born in
+  litter        Litter?  @relation(fields: [litterId], references: [id])
+  litterId      String?
+   // NEW FIELDS
+  penLocation   String?  // <-- Make sure this is here
+  isForSale     Boolean  @default(false) // <-- Make sure this is here
+  price         Float?   // <-- Make sure this is here
+   healthRecords HealthRecord[]
+  targetSellingDate DateTime? // The date you plan to sell
+
+  createdAt     DateTime @default(now())
+
+}
+
+model Litter {
+  id               String   @id @default(uuid())
+  birthDate        DateTime
+  litterSize       Int      
+  preweaningDeaths Int      @default(0) // <-- THIS MUST BE HERE
+  motherBreed      String
+  fatherBreed      String
+  imageUrl         String?
+  
+  piglets          Pig[]    
+  motherPig        Pig      @relation("MotherLitters", fields: [motherPigId], references: [id])
+  motherPigId      String
+  weightLogs       WeightLog[]
+}
+
+model WeightLog {
+  id            String   @id @default(uuid())
+  date          DateTime @default(now())
+  weightKg      Float    
+  feedRation    String?  
+  penLocation   String?  // <-- Make sure this is here only once
+
+  pig           Pig?     @relation(fields: [pigId], references: [id])
+  pigId         String?
+  
+  litter        Litter?  @relation(fields: [litterId], references: [id])
+  litterId      String?
+}
+model Transaction {
+  id          String   @id @default(uuid())
+  date        DateTime @default(now())
+  type        String   // "INCOME" or "EXPENSE"
+  category    String   // "Feed", "Pig Sale", "Maintenance", "Labor", etc.
+  amount      Float
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id            String   @id @default(uuid())
+  date          DateTime @default(now())
+  customerName  String
+  customerPhone String
+  status        String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  
+  pig           Pig      @relation(fields: [pigId], references: [id])
+  pigId         String
+}
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   // "FARMER" or "WORKER"
+  createdAt DateTime @default(now())
+}
+
+model HealthRecord {
+  id              String   @id @default(uuid())
+  date            DateTime @default(now())
+  type            String   // "Vaccination", "Deworming", "Treatment", "Checkup"
+  medication      String   // e.g., "Ivomec", "Iron Injection"
+  dosage          String   // e.g., "2ml"
+  notes           String?
+  withdrawalDate  DateTime? // Date meat is safe to sell
+
+  pig             Pig?     @relation(fields: [pigId], references: [id])
+  pigId           String?
+  
+  pen             String?  // Optional: if applied to a whole group
+}
+
+model Inventory {
+  id          String   @id @default(uuid())
+  ingredient  String   @unique // e.g. "Maize", "Soya"
+  stockKg     Float    @default(0)
+  updatedAt   DateTime @updatedAt
+}
+model HiddenIngredient {
+  id         String   @id @default(uuid())
+  name       String   @unique
+}
