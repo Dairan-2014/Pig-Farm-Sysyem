@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API = 'http://localhost:5000/api';
+const API = 'https://josam-farm-api.onrender.com/api';
 
 // --- MODAL WRAPPER STYLES ---
 const modalOverlayStyle: React.CSSProperties = {

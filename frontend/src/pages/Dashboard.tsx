@@ -30,7 +30,7 @@ export default function Dashboard() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    axios.get('http://localhost:5000/api/pigs').then(res => {
+    axios.get('https://josam-farm-api.onrender.com/api/pigs').then(res => {
       const pigs = res.data;
       const active = pigs.filter((p: any) => p.status === 'ACTIVE');
       
@@ -66,7 +66,7 @@ export default function Dashboard() {
         }
       });
 
-      axios.get('http://localhost:5000/api/health').then(healthRes => {
+      axios.get('https://josam-farm-api.onrender.com/api/health').then(healthRes => {
         healthRes.data.forEach((record: any) => {
           if (record.withdrawalDate) {
             const withdrawalDate = new Date(record.withdrawalDate);
@@ -84,12 +84,12 @@ export default function Dashboard() {
       
     }).catch(console.error);
 
-    axios.get('http://localhost:5000/api/litters').then(res => {
+    axios.get('https://josam-farm-api.onrender.com/api/litters').then(res => {
       setStats(prev => ({ ...prev, litters: res.data.length }));
     }).catch(console.error);
 
     if (isFarmer) {
-      axios.get('http://localhost:5000/api/transactions').then(res => {
+      axios.get('https://josam-farm-api.onrender.com/api/transactions').then(res => {
         const transactions = res.data;
         const income = transactions.filter((t: any) => t.type === 'INCOME').reduce((sum: number, t: any) => sum + t.amount, 0);
         const expenses = transactions.filter((t: any) => t.type === 'EXPENSE').reduce((sum: number, t: any) => sum + t.amount, 0);

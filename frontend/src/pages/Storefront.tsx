@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import logoImg from '../assets/Gemini_Generated_Image_slych7slych7slyc.jpeg'; // IMPORTING YOUR LOGO
 
-const API = 'http://localhost:5000/api';
+const API = 'https://josam-farm-api.onrender.com/api';
 
 const FAQS = [
   { q: "How do I pay for the pig?", a: "Once you submit a booking, our farm manager will call you to confirm the details. Payment is usually done via M-Pesa or bank transfer before the pig is released." },
@@ -161,7 +161,7 @@ export default function Storefront() {
                 <div style={{ height: '260px', backgroundColor: '#e2e8f0', position: 'relative' }}>
                   {pig.imageUrl ? (
                     <img 
-                      src={`http://localhost:5000${pig.imageUrl}`} 
+                      src={`https://josam-farm-api.onrender.com${pig.imageUrl}`} 
                       alt={pig.tagNumber} 
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />

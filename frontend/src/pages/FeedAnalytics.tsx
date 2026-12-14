@@ -27,7 +27,7 @@ export default function FeedAnalytics() {
   const [editForm, setEditForm] = useState({ kg: '', price: '' });
 
   const fetchIngredients = () => {
-    axios.get('http://localhost:5000/api/ingredients')
+    axios.get('https://josam-farm-api.onrender.com/api/ingredients')
       .then(res => {
         // If backend returns data, use it. Otherwise use fallback.
         const dataToUse = (res.data && res.data.length > 0) ? res.data : FALLBACK_INGREDIENTS;
@@ -54,8 +54,8 @@ export default function FeedAnalytics() {
   };
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/pigs').then(res => setPigs(res.data)).catch(console.error);
-    axios.get('http://localhost:5000/api/weights').then(res => setLogs(res.data)).catch(console.error);
+    axios.get('https://josam-farm-api.onrender.com/api/pigs').then(res => setPigs(res.data)).catch(console.error);
+    axios.get('https://josam-farm-api.onrender.com/api/weights').then(res => setLogs(res.data)).catch(console.error);
     fetchIngredients();
   }, []);
 
@@ -72,7 +72,7 @@ export default function FeedAnalytics() {
     if (window.confirm(`Are you sure you want to permanently remove ${ingToRemove.name}?`)) {
       setIngredients(ingredients.filter((_, index) => index !== indexToRemove));
 
-      axios.post('http://localhost:5000/api/ingredients/hide', {
+      axios.post('https://josam-farm-api.onrender.com/api/ingredients/hide', {
         name: ingToRemove.name
       }).catch(console.error);
     }
@@ -90,7 +90,7 @@ export default function FeedAnalytics() {
     };
     setIngredients([...ingredients, newItem]);
 
-    axios.post('http://localhost:5000/api/inventory/add', {
+    axios.post('https://josam-farm-api.onrender.com/api/inventory/add', {
       ingredient: newIngredient.name,
       quantityKg: 0 
     }).catch(console.error);
@@ -127,7 +127,7 @@ export default function FeedAnalytics() {
 
   const getSuggestion = async () => {
     try {
-      const response = await axios.post('http://localhost:5000/api/suggest-formula', {
+      const response = await axios.post('https://josam-farm-api.onrender.com/api/suggest-formula', {
         stage: suggestionStage
       });
       setSuggestionResult(response.data);
@@ -152,7 +152,7 @@ export default function FeedAnalytics() {
     }
 
     try {
-      const response = await axios.post('http://localhost:5000/api/analyze-mix', {
+      const response = await axios.post('https://josam-farm-api.onrender.com/api/analyze-mix', {
         pigAge: analytics.ageInDays,
         numPigs: numPigs,
         ingredients: ingredients.filter(i => i.kg > 0)

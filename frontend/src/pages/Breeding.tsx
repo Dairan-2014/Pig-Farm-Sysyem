@@ -80,8 +80,8 @@ export default function Breeding() {
 
   // --- FETCH DATA ---
   const fetchData = () => {
-    axios.get('http://localhost:5000/api/pigs').then(res => setPigs(res.data)).catch(console.error);
-    axios.get('http://localhost:5000/api/litters').then(res => setLitters(res.data)).catch(console.error);
+    axios.get('https://josam-farm-api.onrender.com/api/pigs').then(res => setPigs(res.data)).catch(console.error);
+    axios.get('https://josam-farm-api.onrender.com/api/litters').then(res => setLitters(res.data)).catch(console.error);
   };
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function Breeding() {
     delete (payload as any).hybridBreed;
     delete (payload as any).registrationType;
 
-    axios.post('http://localhost:5000/api/pigs', payload)
+    axios.post('https://josam-farm-api.onrender.com/api/pigs', payload)
       .then(() => {
         setFormData({ registrationType: 'PURCHASED', tagNumber: '', origin: 'PURCHASED', breed: 'Large White', isHybrid: false, hybridBreed: '', gender: 'FEMALE', birthDate: '', purchaseMonths: '', isServed: false, originFarm: '' });
         setIsAddStockOpen(false);
@@ -147,7 +147,7 @@ export default function Breeding() {
       fatherBreed: finalFatherBreed
     };
 
-    axios.post('http://localhost:5000/api/litters', payload)
+    axios.post('https://josam-farm-api.onrender.com/api/litters', payload)
       .then(() => {
         setLitterData({ 
           birthDate: '', litterSize: '', preweaningDeaths: '', motherPigId: '',
@@ -175,7 +175,7 @@ export default function Breeding() {
       penLocation: weanData.penLocation
     };
 
-    axios.post('http://localhost:5000/api/pigs', payload)
+    axios.post('https://josam-farm-api.onrender.com/api/pigs', payload)
       .then(() => {
         setWeanData({ litterId: '', tagNumber: '', breed: 'Large White', isHybrid: false, hybridBreed: '', gender: 'FEMALE', birthDate: '', penLocation: '' });
         setIsWeanOpen(false);
@@ -188,7 +188,7 @@ export default function Breeding() {
   // --- ACTION BUTTONS ---
   const updatePigStatus = (id: string, newStatus: string) => {
     if(window.confirm(`Are you sure you want to mark this pig as ${newStatus}?`)) {
-      axios.put(`http://localhost:5000/api/pigs/${id}/status`, { status: newStatus })
+      axios.put(`https://josam-farm-api.onrender.com/api/pigs/${id}/status`, { status: newStatus })
         .then(() => fetchData())
         .catch(error => console.error(error));
     }
@@ -211,7 +211,7 @@ export default function Breeding() {
 
   const handleEditPigSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    axios.put(`http://localhost:5000/api/pigs/${editingPig.id}`, editPigForm)
+    axios.put(`https://josam-farm-api.onrender.com/api/pigs/${editingPig.id}`, editPigForm)
       .then(() => { setEditingPig(null); fetchData(); alert("Pig details updated!"); })
       .catch(error => console.error(error));
   };
@@ -229,7 +229,7 @@ export default function Breeding() {
 
   const handleEditWeanedSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    axios.put(`http://localhost:5000/api/pigs/${editingWeanedPig.id}`, {
+    axios.put(`https://josam-farm-api.onrender.com/api/pigs/${editingWeanedPig.id}`, {
       ...editingWeanedPig,
       tagNumber: editWeanedForm.tagNumber,
       breed: editWeanedForm.breed,
@@ -257,7 +257,7 @@ export default function Breeding() {
 
   const handleEditLitterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    axios.put(`http://localhost:5000/api/litters/${editingLitter.id}`, {
+    axios.put(`https://josam-farm-api.onrender.com/api/litters/${editingLitter.id}`, {
       ...editingLitter,
       litterSize: editLitterForm.litterSize,
       preweaningDeaths: editLitterForm.preweaningDeaths,
@@ -280,7 +280,7 @@ export default function Breeding() {
 
   const submitServed = (e: React.FormEvent) => {
     e.preventDefault();
-    axios.put(`http://localhost:5000/api/pigs/${servingPig.id}/breed`, { 
+    axios.put(`https://josam-farm-api.onrender.com/api/pigs/${servingPig.id}/breed`, { 
       breedingDate: servingDate,
       breedingStatus: servingStatus
     })
@@ -525,7 +525,7 @@ export default function Breeding() {
                       <button 
                         onClick={() => {
                           if(window.confirm("Are you sure? This will remove the litter record.")) {
-                            axios.delete(`http://localhost:5000/api/litters/${litter.id}`).then(() => fetchData()).catch(console.error);
+                            axios.delete(`https://josam-farm-api.onrender.com/api/litters/${litter.id}`).then(() => fetchData()).catch(console.error);
                           }
                         }} 
                         style={{ background: '#ef4444', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
@@ -1029,7 +1029,7 @@ export default function Breeding() {
                   formData.append('price', sellPrice);
                   formData.append('image', sellImage);
 
-                  axios.put(`http://localhost:5000/api/pigs/${sellPig.id}/sale`, formData, {
+                  axios.put(`https://josam-farm-api.onrender.com/api/pigs/${sellPig.id}/sale`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                   }).then(() => {
                     setSellPig(null);

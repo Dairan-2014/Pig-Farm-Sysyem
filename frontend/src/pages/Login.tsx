@@ -11,7 +11,7 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    axios.post('http://localhost:5000/api/login', { email, password })
+    axios.post('https://josam-farm-api.onrender.com/api/login', { email, password })
       .then(res => {
         // Save user data to localStorage so the app remembers them
         localStorage.setItem('user', JSON.stringify(res.data.user));

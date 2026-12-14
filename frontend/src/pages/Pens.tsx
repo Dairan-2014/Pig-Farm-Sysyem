@@ -6,7 +6,7 @@ export default function Pens() {
 
   useEffect(() => {
     // Fetch all pigs
-    axios.get('http://localhost:5000/api/pigs')
+    axios.get('https://josam-farm-api.onrender.com/api/pigs')
       .then(res => setPigs(res.data))
       .catch(console.error);
   }, []);

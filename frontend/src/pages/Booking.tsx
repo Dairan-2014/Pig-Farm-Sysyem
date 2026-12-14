@@ -5,7 +5,7 @@ export default function Bookings() {
   const [bookings, setBookings] = useState<any[]>([]);
 
   const fetchBookings = () => {
-    axios.get('http://localhost:5000/api/bookings')
+    axios.get('https://josam-farm-api.onrender.com/api/bookings')
       .then(res => setBookings(res.data))
       .catch(console.error);
   };
@@ -16,7 +16,7 @@ export default function Bookings() {
 
   const updateStatus = (id: string, newStatus: string) => {
     if (window.confirm(`Mark this booking as ${newStatus}?`)) {
-      axios.put(`http://localhost:5000/api/bookings/${id}/status`, { status: newStatus })
+      axios.put(`https://josam-farm-api.onrender.com/api/bookings/${id}/status`, { status: newStatus })
         .then(() => fetchBookings())
         .catch(console.error);
     }
