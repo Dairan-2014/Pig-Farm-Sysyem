@@ -22,6 +22,11 @@ export default function Settings() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
 
+  // Load current user into state so UI updates live
+  const [currentUser, setCurrentUser] = useState<any>(() => {
+    try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+  });
+
   // --- Add Worker form ---
   const [formData, setFormData] = useState({
     name: '',
@@ -39,11 +44,8 @@ export default function Settings() {
   });
 
   // --- My Account form ---
-  const storedUser = (() => {
-    try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
-  })();
-  const [myName, setMyName] = useState(storedUser?.name || '');
-  const [myEmail, setMyEmail] = useState(storedUser?.email || '');
+  const [myName, setMyName] = useState(currentUser?.name || '');
+  const [myEmail, setMyEmail] = useState(currentUser?.email || '');
   const [myPassword, setMyPassword] = useState('');
   const [myMsg, setMyMsg] = useState('');
   const [myErr, setMyErr] = useState('');
@@ -117,16 +119,15 @@ export default function Settings() {
     setMyMsg('');
     setMyErr('');
 
-    const currentUser = JSON.parse(localStorage.getItem('user') || 'null');
-    
-    if (!currentUser || !currentUser.id) {
+    const current = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!current || !current.id) {
       setMyErr('Your session is invalid. Please log out and log back in.');
       return;
     }
 
-    const payload: any = { userId: currentUser.id };
-    if (myName && myName !== currentUser.name) payload.newName = myName;
-    if (myEmail && myEmail !== currentUser.email) payload.newEmail = myEmail;
+    const payload: any = { userId: current.id };
+    if (myName && myName !== current.name) payload.newName = myName;
+    if (myEmail && myEmail !== current.email) payload.newEmail = myEmail;
     if (myPassword) payload.newPassword = myPassword;
 
     if (!payload.newName && !payload.newEmail && !payload.newPassword) {
@@ -137,9 +138,10 @@ export default function Settings() {
     axios.patch(`${API}/users/me`, payload)
       .then(res => {
         localStorage.setItem('user', JSON.stringify(res.data.user));
-        setMyPassword('');
-        setMyEmail(res.data.user.email);
+        setCurrentUser(res.data.user);
         setMyName(res.data.user.name);
+        setMyEmail(res.data.user.email);
+        setMyPassword('');
         setMyMsg('Account updated successfully!');
         fetchUsers();
       })
@@ -182,7 +184,7 @@ export default function Settings() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Current Email</label>
-              <input type="email" value={storedUser?.email || ''} disabled style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-main)', color: 'var(--text-muted)' }} />
+              <input type="email" value={currentUser?.email || ''} disabled style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-main)', color: 'var(--text-muted)' }} />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>New Email (optional)</label>
