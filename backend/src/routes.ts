@@ -541,7 +541,6 @@ router.post('/login', async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
-    // Compare entered password with the hashed password in the database
     const isMatch = await bcrypt.compare(String(password), user.password);
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid email or password" });
@@ -672,6 +671,41 @@ router.get('/users', async (req: Request, res: Response) => {
   }
 });
 
+// Update a user (Admin only)
+router.put('/users/:id', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { name, email, role, newPassword } = req.body;
+
+    const existing = await prisma.user.findUnique({ where: { id: String(id) } });
+    if (!existing) return res.status(404).json({ error: "User not found." });
+
+    if (email && email !== existing.email) {
+      const emailTaken = await prisma.user.findUnique({ where: { email: String(email) } });
+      if (emailTaken) return res.status(400).json({ error: "That email is already in use." });
+    }
+
+    const updateData: any = {};
+    if (name) updateData.name = String(name);
+    if (email) updateData.email = String(email);
+    if (role) updateData.role = String(role);
+    if (newPassword) updateData.password = await bcrypt.hash(String(newPassword), 10);
+
+    const updated = await prisma.user.update({
+      where: { id: String(id) },
+      data: updateData,
+    });
+
+    return res.status(200).json({
+      message: "User updated.",
+      user: { id: updated.id, name: updated.name, email: updated.email, role: updated.role },
+    });
+  } catch (error) {
+    console.error("UPDATE USER ERROR:", error);
+    return res.status(500).json({ error: "Failed to update user." });
+  }
+});
+
 router.delete('/users/:id', async (req: Request, res: Response) => {
   try {
     await prisma.user.delete({ where: { id: String(req.params.id) } });
@@ -683,7 +717,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
 
 router.patch('/users/me', async (req: Request, res: Response) => {
   try {
-    const { userId, newEmail, newPassword } = req.body;
+    const { userId, newName, newEmail, newPassword } = req.body;
 
     if (!userId && !newEmail) {
       return res.status(400).json({ error: "userId is required." });
@@ -699,8 +733,8 @@ router.patch('/users/me', async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User account not found. Please log out and log back in." });
     }
 
-    if (!newEmail && !newPassword) {
-      return res.status(400).json({ error: "Provide a new email or new password." });
+    if (!newName && !newEmail && !newPassword) {
+      return res.status(400).json({ error: "Provide a new name, email, or password." });
     }
 
     if (newEmail && newEmail !== currentUser.email) {
@@ -711,6 +745,7 @@ router.patch('/users/me', async (req: Request, res: Response) => {
     }
 
     const updateData: any = {};
+    if (newName) updateData.name = String(newName);
     if (newEmail) updateData.email = String(newEmail);
     if (newPassword) updateData.password = await bcrypt.hash(String(newPassword), 10);
 

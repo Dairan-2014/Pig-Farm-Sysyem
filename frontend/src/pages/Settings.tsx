@@ -20,6 +20,7 @@ const modalContentStyle: React.CSSProperties = {
 export default function Settings() {
   const [users, setUsers] = useState<any[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<any>(null);
 
   // --- Add Worker form ---
   const [formData, setFormData] = useState({
@@ -29,10 +30,19 @@ export default function Settings() {
     role: 'WORKER'
   });
 
+  // --- Edit User form ---
+  const [editUserForm, setEditUserForm] = useState({
+    name: '',
+    email: '',
+    role: 'WORKER',
+    newPassword: ''
+  });
+
   // --- My Account form ---
   const storedUser = (() => {
     try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
   })();
+  const [myName, setMyName] = useState(storedUser?.name || '');
   const [myEmail, setMyEmail] = useState(storedUser?.email || '');
   const [myPassword, setMyPassword] = useState('');
   const [myMsg, setMyMsg] = useState('');
@@ -70,7 +80,38 @@ export default function Settings() {
     }
   };
 
-  // --- Save my account (email/password) ---
+  // --- Open Edit User Modal ---
+  const openEditUser = (user: any) => {
+    setEditingUser(user);
+    setEditUserForm({
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      newPassword: ''
+    });
+  };
+
+  const handleEditUserSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload: any = {
+      name: editUserForm.name,
+      email: editUserForm.email,
+      role: editUserForm.role,
+    };
+    if (editUserForm.newPassword) {
+      payload.newPassword = editUserForm.newPassword;
+    }
+
+    axios.put(`${API}/users/${editingUser.id}`, payload)
+      .then(() => {
+        setEditingUser(null);
+        fetchUsers();
+        alert("User account updated successfully!");
+      })
+      .catch(err => alert(err.response?.data?.error || "Failed to update user"));
+  };
+
+  // --- Save My Account (Name, Email, Password) ---
   const handleSaveMe = (e: React.FormEvent) => {
     e.preventDefault();
     setMyMsg('');
@@ -84,11 +125,12 @@ export default function Settings() {
     }
 
     const payload: any = { userId: currentUser.id };
+    if (myName && myName !== currentUser.name) payload.newName = myName;
     if (myEmail && myEmail !== currentUser.email) payload.newEmail = myEmail;
     if (myPassword) payload.newPassword = myPassword;
 
-    if (!payload.newEmail && !payload.newPassword) {
-      setMyErr('Enter a new email or password first.');
+    if (!payload.newName && !payload.newEmail && !payload.newPassword) {
+      setMyErr('Enter a new name, email, or password first.');
       return;
     }
 
@@ -97,6 +139,7 @@ export default function Settings() {
         localStorage.setItem('user', JSON.stringify(res.data.user));
         setMyPassword('');
         setMyEmail(res.data.user.email);
+        setMyName(res.data.user.name);
         setMyMsg('Account updated successfully!');
         fetchUsers();
       })
@@ -129,11 +172,13 @@ export default function Settings() {
           <div className="form-grid">
             <div>
               <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Name</label>
-              <input type="text" value={storedUser?.name || ''} disabled style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-main)', color: 'var(--text-muted)' }} />
-            </div>
-            <div>
-              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Role</label>
-              <input type="text" value={storedUser?.role || ''} disabled style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-main)', color: 'var(--text-muted)' }} />
+              <input
+                type="text"
+                value={myName}
+                onChange={(e) => setMyName(e.target.value)}
+                placeholder="Your Name"
+                style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-main)' }}
+              />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Current Email</label>
@@ -200,9 +245,14 @@ export default function Settings() {
               </td>
               <td>{new Date(u.createdAt).toLocaleDateString()}</td>
               <td>
-                <button onClick={() => handleDelete(u.id, u.name)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                  Delete
-                </button>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button onClick={() => openEditUser(u)} style={{ background: '#f59e0b', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                    Edit
+                  </button>
+                  <button onClick={() => handleDelete(u.id, u.name)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                    Delete
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -249,6 +299,52 @@ export default function Settings() {
                 </button>
                 <button type="submit" className="btn btn-primary" style={{ padding: '10px 16px' }}>
                   Create Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================= */}
+      {/* --- EDIT USER MODAL --- */}
+      {/* ========================================= */}
+      {editingUser && (
+        <div style={modalOverlayStyle}>
+          <div style={modalContentStyle}>
+            <h2 style={{ marginBottom: '20px', fontSize: '1.2rem' }}>Edit User: {editingUser.name}</h2>
+            <form onSubmit={handleEditUserSubmit}>
+              <div className="form-grid">
+                <div>
+                  <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Full Name</label>
+                  <input type="text" value={editUserForm.name} onChange={(e) => setEditUserForm({ ...editUserForm, name: e.target.value })} required />
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Email Address</label>
+                  <input type="email" value={editUserForm.email} onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })} required />
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Access Level</label>
+                  <select value={editUserForm.role} onChange={(e) => setEditUserForm({ ...editUserForm, role: e.target.value })}>
+                    <option value="WORKER">Worker (Restricted Access)</option>
+                    <option value="FARMER">Farmer (Full Access)</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-muted)' }}>New Password (optional)</label>
+                  <input type="password" value={editUserForm.newPassword} onChange={(e) => setEditUserForm({ ...editUserForm, newPassword: e.target.value })} placeholder="Leave blank to keep current" />
+                </div>
+              </div>
+              
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '25px' }}>
+                <button type="button" onClick={() => setEditingUser(null)} style={{ padding: '10px 16px', background: '#ccc', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" style={{ padding: '10px 16px' }}>
+                  Save Changes
                 </button>
               </div>
             </form>
