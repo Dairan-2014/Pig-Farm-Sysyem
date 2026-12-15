@@ -3,13 +3,14 @@ import prisma from './prisma';
 import { suggestFormula, PIG_REQUIREMENTS, analyzeManualMix } from './feedLogic';
 import multer from 'multer';
 import path from 'path';
+import bcrypt from 'bcryptjs';
 
 const router = Router();
 
 // --- MULTER IMAGE UPLOAD CONFIGURATION ---
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/'); // Saves to backend/uploads folder
+    cb(null, 'uploads/');
   },
   filename: (req, file, cb) => {
     cb(null, `image-${Date.now()}${path.extname(file.originalname)}`);
@@ -21,21 +22,17 @@ const upload = multer({ storage });
 // HELPER FUNCTIONS
 // ==========================================
 
-// Helper to estimate pig weight and price accurately
 async function calculateValuation(pig: any, marketPricePerKg: number = 350) {
   let estimatedWeight = 0;
 
-  // 1. Try to get the most RECENT weight log for this pig
   const latestWeight = await prisma.weightLog.findFirst({
     where: { pigId: pig.id },
     orderBy: { date: 'desc' }
   });
 
   if (latestWeight) {
-    // If we have a real weight, use it!
     estimatedWeight = latestWeight.weightKg;
   } else {
-    // 2. If no weight log exists, estimate based on age (fallback)
     if (!pig.birthDate) return { estimatedWeight: 0, estimatedRevenue: 0, weightSource: 'Unknown', hasWithdrawal: false };
     
     const ageInDays = Math.floor((new Date().getTime() - new Date(pig.birthDate).getTime()) / (1000 * 3600 * 24));
@@ -47,17 +44,14 @@ async function calculateValuation(pig: any, marketPricePerKg: number = 350) {
     else estimatedWeight = 100.5 + ((ageInMonths - 6) * 30 * 0.5);
   }
 
-  // 3. Check Health Status (Is the pig currently under withdrawal?)
   const activeHealthRecord = await prisma.healthRecord.findFirst({
     where: { 
       pigId: pig.id,
-      withdrawalDate: { gt: new Date() } // Withdrawal date is in the future
+      withdrawalDate: { gt: new Date() }
     }
   });
 
   const hasWithdrawal = !!activeHealthRecord;
-  
-  // If under withdrawal, we deduct 20% from the market price because it cannot be sold immediately
   const healthPenalty = hasWithdrawal ? 0.8 : 1.0; 
   const estimatedRevenue = estimatedWeight * marketPricePerKg * healthPenalty;
 
@@ -73,7 +67,6 @@ async function calculateValuation(pig: any, marketPricePerKg: number = 350) {
 // PIG ROUTES
 // ==========================================
 
-// 1. Create a new Pig
 router.post('/pigs', async (req: Request, res: Response) => {
   try {
     const { 
@@ -107,7 +100,6 @@ router.post('/pigs', async (req: Request, res: Response) => {
   }
 });
 
-// 2. Get all Pigs (Updated with Accurate Valuation)
 router.get('/pigs', async (req: Request, res: Response) => {
   try {
     const marketPrice = Number(req.query.marketPrice) || 350; 
@@ -115,7 +107,6 @@ router.get('/pigs', async (req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' }
     });
     
-    // Use Promise.all to calculate valuation for each pig asynchronously
     const pigsWithValuation = await Promise.all(pigs.map(async (pig: any) => ({
       ...pig,
       valuation: await calculateValuation(pig, marketPrice)
@@ -128,7 +119,6 @@ router.get('/pigs', async (req: Request, res: Response) => {
   }
 });
 
-// 3. Update a Pig's Details (Edit)
 router.put('/pigs/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -160,7 +150,6 @@ router.put('/pigs/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 4. Update Pig Status (e.g., Sold or Deceased)
 router.put('/pigs/:id/status', async (req: Request, res: Response) => {
   try {
     const { status } = req.body;
@@ -178,7 +167,6 @@ router.put('/pigs/:id/status', async (req: Request, res: Response) => {
   }
 });
 
-// 5. Update Sow Breeding Status (Served or Pregnant)
 router.put('/pigs/:id/breed', async (req: Request, res: Response) => {
   try {
     const { breedingDate, breedingStatus } = req.body;
@@ -199,7 +187,6 @@ router.put('/pigs/:id/breed', async (req: Request, res: Response) => {
   }
 });
 
-// 6. Mark a Pig for Sale & Upload Image (STRICT IMAGE REQUIREMENT)
 router.put('/pigs/:id/sale', upload.single('image'), async (req: Request, res: Response) => {
   try {
     const { isForSale, price } = req.body;
@@ -230,7 +217,6 @@ router.put('/pigs/:id/sale', upload.single('image'), async (req: Request, res: R
   }
 });
 
-// 7. Update a Pig's Pen Location
 router.put('/pigs/:id/pen', async (req: Request, res: Response) => {
   try {
     const { penLocation } = req.body;
@@ -252,7 +238,6 @@ router.put('/pigs/:id/pen', async (req: Request, res: Response) => {
 // LITTER ROUTES
 // ==========================================
 
-// 8. Create a new Litter
 router.post('/litters', async (req: Request, res: Response) => {
   try {
     const { birthDate, litterSize, preweaningDeaths, motherBreed, fatherBreed, motherPigId } = req.body;
@@ -274,7 +259,6 @@ router.post('/litters', async (req: Request, res: Response) => {
   }
 });
 
-// 9. Get all Litters
 router.get('/litters', async (req: Request, res: Response) => {
   try {
     const litters = await prisma.litter.findMany({
@@ -286,7 +270,6 @@ router.get('/litters', async (req: Request, res: Response) => {
   }
 });
 
-// 10. Update a Litter (Edit)
 router.put('/litters/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -308,7 +291,6 @@ router.put('/litters/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 11. Delete a Litter
 router.delete('/litters/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -330,7 +312,6 @@ router.delete('/litters/:id', async (req: Request, res: Response) => {
 // WEIGHT & FEEDING ROUTES
 // ==========================================
 
-// 12. Log a new weight
 router.post('/weights', async (req: Request, res: Response) => {
   try {
     const { date, weightKg, feedRation, pigId } = req.body;
@@ -350,7 +331,6 @@ router.post('/weights', async (req: Request, res: Response) => {
   }
 });
 
-// 13. Get all weight logs
 router.get('/weights', async (req: Request, res: Response) => {
   try {
     const logs = await prisma.weightLog.findMany({
@@ -363,7 +343,6 @@ router.get('/weights', async (req: Request, res: Response) => {
   }
 });
 
-// 14. Update a Weight Log (Edit)
 router.put('/weights/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -385,7 +364,6 @@ router.put('/weights/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 15. Delete a Weight Log (Remove)
 router.delete('/weights/:id', async (req: Request, res: Response) => {
   try {
     await prisma.weightLog.delete({ where: { id: String(req.params.id) } });
@@ -399,7 +377,6 @@ router.delete('/weights/:id', async (req: Request, res: Response) => {
 // FEED FORMULATION ROUTES
 // ==========================================
 
-// 16. Suggest a Formula
 router.post('/suggest-formula', (req: Request, res: Response) => {
   try {
     const { stage } = req.body;
@@ -414,7 +391,6 @@ router.post('/suggest-formula', (req: Request, res: Response) => {
   }
 });
 
-// 17. Analyze Manual Mix
 router.post('/analyze-mix', (req: Request, res: Response) => {
   try {
     const { pigAge, numPigs, ingredients } = req.body;
@@ -433,7 +409,6 @@ router.post('/analyze-mix', (req: Request, res: Response) => {
 // FINANCE ROUTES
 // ==========================================
 
-// 18. Add a new Transaction
 router.post('/transactions', async (req: Request, res: Response) => {
   try {
     const { date, type, category, amount, description } = req.body;
@@ -455,7 +430,6 @@ router.post('/transactions', async (req: Request, res: Response) => {
   }
 });
 
-// 19. Update a Transaction
 router.put('/transactions/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -478,7 +452,6 @@ router.put('/transactions/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 20. Get all Transactions
 router.get('/transactions', async (req: Request, res: Response) => {
   try {
     const transactions = await prisma.transaction.findMany({
@@ -490,7 +463,6 @@ router.get('/transactions', async (req: Request, res: Response) => {
   }
 });
 
-// 21. Delete a Transaction
 router.delete('/transactions/:id', async (req: Request, res: Response) => {
   try {
     await prisma.transaction.delete({ where: { id: String(req.params.id) } });
@@ -504,7 +476,6 @@ router.delete('/transactions/:id', async (req: Request, res: Response) => {
 // BOOKING ROUTES
 // ==========================================
 
-// 22. Create a Booking
 router.post('/bookings', async (req: Request, res: Response) => {
   try {
     const { customerName, customerPhone, pigId } = req.body;
@@ -531,7 +502,6 @@ router.post('/bookings', async (req: Request, res: Response) => {
   }
 });
 
-// 23. Get all Bookings
 router.get('/bookings', async (req: Request, res: Response) => {
   try {
     const bookings = await prisma.booking.findMany({
@@ -544,7 +514,6 @@ router.get('/bookings', async (req: Request, res: Response) => {
   }
 });
 
-// 24. Update Booking Status
 router.put('/bookings/:id/status', async (req: Request, res: Response) => {
   try {
     const { status } = req.body;
@@ -558,14 +527,23 @@ router.put('/bookings/:id/status', async (req: Request, res: Response) => {
   }
 });
 
-// 25. Login Route
+// ==========================================
+// AUTH & LOGIN ROUTE (SECURED WITH BCRYPT)
+// ==========================================
+
 router.post('/login', async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
 
     const user = await prisma.user.findUnique({ where: { email: String(email) } });
 
-    if (!user || user.password !== password) {
+    if (!user) {
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+
+    // Compare entered password with the hashed password in the database
+    const isMatch = await bcrypt.compare(String(password), user.password);
+    if (!isMatch) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
@@ -583,7 +561,6 @@ router.post('/login', async (req: Request, res: Response) => {
 // HEALTH & MEDICATION ROUTES
 // ==========================================
 
-// 26. Log a Health Record
 router.post('/health', async (req: Request, res: Response) => {
   try {
     const { date, type, medication, dosage, notes, withdrawalDate, pigId, pen } = req.body;
@@ -607,7 +584,6 @@ router.post('/health', async (req: Request, res: Response) => {
   }
 });
 
-// 27. Get all Health Records
 router.get('/health', async (req: Request, res: Response) => {
   try {
     const records = await prisma.healthRecord.findMany({
@@ -620,7 +596,6 @@ router.get('/health', async (req: Request, res: Response) => {
   }
 });
 
-// 28. Update a Health Record
 router.put('/health/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -647,7 +622,6 @@ router.put('/health/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 29. Delete a Health Record
 router.delete('/health/:id', async (req: Request, res: Response) => {
   try {
     await prisma.healthRecord.delete({ where: { id: String(req.params.id) } });
@@ -661,7 +635,6 @@ router.delete('/health/:id', async (req: Request, res: Response) => {
 // USER MANAGEMENT ROUTES
 // ==========================================
 
-// 30. Create a new User (Worker)
 router.post('/users', async (req: Request, res: Response) => {
   try {
     const { name, email, password, role } = req.body;
@@ -671,11 +644,13 @@ router.post('/users', async (req: Request, res: Response) => {
       return res.status(400).json({ error: "A user with this email already exists." });
     }
 
+    const hashedPassword = await bcrypt.hash(String(password), 10);
+
     const newUser = await prisma.user.create({
       data: {
         name: String(name),
         email: String(email),
-        password: String(password),
+        password: hashedPassword,
         role: String(role),
       },
     });
@@ -686,7 +661,6 @@ router.post('/users', async (req: Request, res: Response) => {
   }
 });
 
-// 31. Get all Users
 router.get('/users', async (req: Request, res: Response) => {
   try {
     const users = await prisma.user.findMany({
@@ -698,7 +672,6 @@ router.get('/users', async (req: Request, res: Response) => {
   }
 });
 
-// 32. Delete a User
 router.delete('/users/:id', async (req: Request, res: Response) => {
   try {
     await prisma.user.delete({ where: { id: String(req.params.id) } });
@@ -708,7 +681,6 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 33. Update the logged-in user's own email (and optionally password)
 router.patch('/users/me', async (req: Request, res: Response) => {
   try {
     const { userId, newEmail, newPassword } = req.body;
@@ -717,15 +689,12 @@ router.patch('/users/me', async (req: Request, res: Response) => {
       return res.status(400).json({ error: "userId is required." });
     }
 
-    // First, try to find the user by ID
     let currentUser = await prisma.user.findUnique({ where: { id: String(userId) } });
     
-    // If not found by ID (e.g. browser has an old ID), try to find by email (if we are changing the email)
     if (!currentUser && newEmail) {
       currentUser = await prisma.user.findUnique({ where: { email: String(newEmail) } });
     }
 
-    // If still no user, throw a clear error
     if (!currentUser) {
       return res.status(404).json({ error: "User account not found. Please log out and log back in." });
     }
@@ -734,7 +703,6 @@ router.patch('/users/me', async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Provide a new email or new password." });
     }
 
-    // Check if the new email is already taken by SOMEONE ELSE
     if (newEmail && newEmail !== currentUser.email) {
       const existing = await prisma.user.findUnique({ where: { email: String(newEmail) } });
       if (existing) {
@@ -742,12 +710,13 @@ router.patch('/users/me', async (req: Request, res: Response) => {
       }
     }
 
+    const updateData: any = {};
+    if (newEmail) updateData.email = String(newEmail);
+    if (newPassword) updateData.password = await bcrypt.hash(String(newPassword), 10);
+
     const updated = await prisma.user.update({
-      where: { id: currentUser.id }, // Use the verified ID from the database
-      data: {
-        ...(newEmail ? { email: String(newEmail) } : {}),
-        ...(newPassword ? { password: String(newPassword) } : {}),
-      },
+      where: { id: currentUser.id },
+      data: updateData,
     });
 
     return res.status(200).json({
@@ -759,11 +728,11 @@ router.patch('/users/me', async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Failed to update account." });
   }
 });
+
 // ==========================================
 // INVENTORY ROUTES
 // ==========================================
 
-// 34. Add Stock
 router.post('/inventory/add', async (req: Request, res: Response) => {
   try {
     const { ingredient, quantityKg } = req.body;
@@ -788,7 +757,6 @@ router.post('/inventory/add', async (req: Request, res: Response) => {
   }
 });
 
-// 35. Deduct Stock
 router.post('/inventory/deduct', async (req: Request, res: Response) => {
   try {
     const { ingredient, quantityKg } = req.body;
@@ -815,7 +783,6 @@ router.post('/inventory/deduct', async (req: Request, res: Response) => {
   }
 });
 
-// 36. Get all Inventory
 router.get('/inventory', async (req: Request, res: Response) => {
   try {
     const inventory = await prisma.inventory.findMany({
@@ -827,7 +794,6 @@ router.get('/inventory', async (req: Request, res: Response) => {
   }
 });
 
-// 37. Get all unique ingredients
 router.get('/ingredients', async (req: Request, res: Response) => {
   try {
     const standard = ["Maize", "Soya", "Pollard", "Groundnuts", "Fish Meal", "Macadamia"];
@@ -849,7 +815,6 @@ router.get('/ingredients', async (req: Request, res: Response) => {
   }
 });
 
-// 38. Hide an Ingredient
 router.post('/ingredients/hide', async (req: Request, res: Response) => {
   try {
     const { name } = req.body;
