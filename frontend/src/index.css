@@ -1,17 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* --- DARK MODE PALETTE --- */
+  /* --- DARK MODE PALETTE (Deep Forest) --- */
   --bg-main:        #06120c;
   --bg-sidebar:     rgba(10, 28, 19, 0.95);
-  --bg-card:        rgba(15, 38, 27, 0.95); /* More opaque for clarity */
+  --bg-card:        rgba(15, 38, 27, 0.95);
   --bg-card-hover:  rgba(20, 51, 34, 0.98);
   --bg-input:       #0a1c13;
 
-  --border:         rgba(42, 82, 59, 0.7); /* Stronger border for card definition */
+  --border:         rgba(42, 82, 59, 0.7);
   --border-strong:  #2a523b;
 
-  /* Clear, consistent text colors */
   --text-main:      #ffffff; 
   --text-muted:     #a3c2b0; 
   --text-dim:       #6b9980;
@@ -36,14 +35,13 @@
   /* --- LIGHT MODE PALETTE --- */
   --bg-main:       #f8faf9;
   --bg-sidebar:    rgba(255, 255, 255, 0.98);
-  --bg-card:       rgba(255, 255, 255, 0.98); /* Almost solid white */
+  --bg-card:       rgba(255, 255, 255, 0.98);
   --bg-card-hover: rgba(240, 253, 244, 0.98);
   --bg-input:      #ffffff;
   
-  --border:        #cbd5e1; /* Sharp border in light mode */
+  --border:        #cbd5e1;
   --border-strong: #94a3b8;
   
-  /* Clear, consistent text colors */
   --text-main:     #0f172a; 
   --text-muted:    #475569; 
   --text-dim:      #94a3b8;
@@ -58,6 +56,12 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; 
 }
 
+/* REMOVED height:100vh and overflow:hidden so storefront can scroll */
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
 body {
   font-family: var(--font);
   background-color: var(--bg-main);
@@ -65,8 +69,11 @@ body {
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
 }
 
 /* TYPOGRAPHY FIXES */
@@ -80,7 +87,7 @@ p, span, div, td, th, label {
   color: var(--text-main);
 }
 
-/* Layout */
+/* Layout — dashboard only */
 .app-container {
   display: flex;
   height: 100vh;
@@ -161,7 +168,7 @@ input:focus, select:focus, textarea:focus {
 
 .btn-primary { 
   background: var(--accent); 
-  color: #ffffff !important; /* Always white text on buttons */
+  color: #ffffff !important;
 }
 .btn-primary:hover { 
   background: var(--accent-hover); 
