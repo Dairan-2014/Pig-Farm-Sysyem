@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
-import logoImg from '../assets/Gemini_Generated_Image_slych7slych7slyc.jpeg';
+import logoImg from '../assets/logo.jpeg';
 
 export default function Login() {
   const [email, setEmail] = useState('');
