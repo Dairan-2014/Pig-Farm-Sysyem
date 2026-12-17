@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import logoImg from '../assets/Logo.jpeg';
+import logoImg from '../assets/Gemini_Generated_Image_slych7slych7slyc.jpeg.jpeg';
 
 const API = 'https://josam-farm-api.onrender.com/api';
 
