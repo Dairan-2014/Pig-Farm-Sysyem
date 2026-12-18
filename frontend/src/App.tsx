@@ -61,9 +61,11 @@ function App() {
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
+          {/* PUBLIC */}
           <Route path="/shop" element={<Storefront />} />
           <Route path="/login" element={user ? <Navigate to={homeForRole} replace /> : <Login />} />
 
+          {/* PROTECTED — wrapped in FarmLayout */}
           <Route element={<FarmLayout />}>
             <Route path="/" element={isWorker ? <Navigate to="/inventory" replace /> : <Dashboard />} />
             <Route path="/herd" element={isWorker ? <Navigate to="/inventory" replace /> : <Herd />} />
