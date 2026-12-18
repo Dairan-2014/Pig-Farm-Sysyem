@@ -26,13 +26,9 @@ function useCurrentUser() {
   return { user, isWorker };
 }
 
-// Layout wrapper for all protected dashboard routes
 function FarmLayout() {
   const { user } = useCurrentUser();
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
     <div className="app-container">
@@ -65,11 +61,11 @@ function App() {
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
-          {/* PUBLIC ROUTES */}
+          {/* PUBLIC */}
           <Route path="/shop" element={<Storefront />} />
           <Route path="/login" element={user ? <Navigate to={homeForRole} replace /> : <Login />} />
 
-          {/* PROTECTED FARM ROUTES */}
+          {/* PROTECTED — wrapped in FarmLayout */}
           <Route element={<FarmLayout />}>
             <Route path="/" element={isWorker ? <Navigate to="/inventory" replace /> : <Dashboard />} />
             <Route path="/herd" element={isWorker ? <Navigate to="/inventory" replace /> : <Herd />} />
