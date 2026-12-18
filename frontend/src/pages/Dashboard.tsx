@@ -9,8 +9,10 @@ interface UserData {
   role: string;
 }
 
+const API = 'https://josam-farm-api.onrender.com/api';
+
 export default function Dashboard() {
-  useContext(LanguageContext);
+  const { t } = useContext(LanguageContext);
   
   const [stats, setStats] = useState({
     activePigs: 0,
@@ -30,7 +32,7 @@ export default function Dashboard() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    axios.get('https://josam-farm-api.onrender.com/api/pigs').then(res => {
+    axios.get(`${API}/pigs`).then(res => {
       const pigs = res.data;
       const active = pigs.filter((p: any) => p.status === 'ACTIVE');
       
@@ -66,7 +68,7 @@ export default function Dashboard() {
         }
       });
 
-      axios.get('https://josam-farm-api.onrender.com/api/health').then(healthRes => {
+      axios.get(`${API}/health`).then(healthRes => {
         healthRes.data.forEach((record: any) => {
           if (record.withdrawalDate) {
             const withdrawalDate = new Date(record.withdrawalDate);
@@ -84,12 +86,12 @@ export default function Dashboard() {
       
     }).catch(console.error);
 
-    axios.get('https://josam-farm-api.onrender.com/api/litters').then(res => {
+    axios.get(`${API}/litters`).then(res => {
       setStats(prev => ({ ...prev, litters: res.data.length }));
     }).catch(console.error);
 
     if (isFarmer) {
-      axios.get('https://josam-farm-api.onrender.com/api/transactions').then(res => {
+      axios.get(`${API}/transactions`).then(res => {
         const transactions = res.data;
         const income = transactions.filter((t: any) => t.type === 'INCOME').reduce((sum: number, t: any) => sum + t.amount, 0);
         const expenses = transactions.filter((t: any) => t.type === 'EXPENSE').reduce((sum: number, t: any) => sum + t.amount, 0);
@@ -110,20 +112,17 @@ export default function Dashboard() {
           }
         });
 
-        const chartArray = Object.values(monthlyData);
-        setChartData(chartArray);
+        setChartData(Object.values(monthlyData));
       }).catch(console.error);
     }
 
   }, [isFarmer]);
 
-  // Determine greeting based on time of day
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
     <div>
-      {/* HEADER */}
       <div className="page-header">
         <p className="page-kicker">YOUR FARM TODAY</p>
         <h1 className="page-title" style={{ fontSize: '2.5rem' }}>
@@ -134,7 +133,6 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {/* ALERTS */}
       {alerts.length > 0 && (
         <div style={{ 
           backgroundColor: 'rgba(245, 184, 67, 0.1)', 
@@ -167,9 +165,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* STAT CARDS */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px', marginBottom: '30px' }}>
-        
         <Link to="/breeding" style={{ textDecoration: 'none' }}>
           <div className="card" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <h3 style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: '600' }}>Active Pigs</h3>
@@ -199,10 +195,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* MAIN GRID */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px', marginBottom: '30px' }}>
-        
-        {/* CHART */}
         {isFarmer && chartData.length > 0 && (
           <div className="card">
             <h2 style={{ fontSize: '1.2rem', marginBottom: '20px', fontWeight: '700' }}>Monthly Financial Overview</h2>
@@ -226,7 +219,6 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* QUICK LINKS */}
         <div className="card">
           <h2 style={{ fontSize: '1.2rem', marginBottom: '20px', fontWeight: '700' }}>Quick Actions</h2>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -262,7 +254,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* RECENT ACTIVITY / TASKS */}
       {isFarmer ? (
         <div className="card">
           <h2 style={{ fontSize: '1.2rem', marginBottom: '20px', fontWeight: '700' }}>Recent Finances</h2>
