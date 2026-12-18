@@ -13,10 +13,7 @@ export const LanguageContext = createContext<LanguageContextType>({
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Force it to always return the English key
-  const t = (key: string) => {
-    return key; 
-  };
+  const t = (key: string) => key;
 
   return (
     <LanguageContext.Provider value={{ t, language: 'en', toggleLanguage: () => {} }}>
