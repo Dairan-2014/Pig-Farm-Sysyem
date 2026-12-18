@@ -1,7 +1,6 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { LanguageContext } from '../LanguageContext';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface UserData {
@@ -12,8 +11,6 @@ interface UserData {
 const API = 'https://josam-farm-api.onrender.com/api';
 
 export default function Dashboard() {
-  const { t } = useContext(LanguageContext);
-  
   const [stats, setStats] = useState({
     activePigs: 0,
     litters: 0,
