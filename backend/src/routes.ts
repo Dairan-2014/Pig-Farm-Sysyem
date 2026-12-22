@@ -831,7 +831,7 @@ router.get('/inventory', async (req: Request, res: Response) => {
 
 router.get('/ingredients', async (req: Request, res: Response) => {
   try {
-    const standard = ["Maize", "Soya", "Pollard", "Groundnuts", "Fish Meal", "Macadamia"];
+    const standard = ["Maize", "Soya", "Pollard", "Groundnuts", "Fish Meal", "Macadamia","Finisher,Maize Jam,Sow $ Weaner"];
     
     const inventoryItems = await prisma.inventory.findMany({ select: { ingredient: true } });
     const invNames = inventoryItems.map(i => i.ingredient);
