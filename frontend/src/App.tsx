@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LanguageProvider } from './LanguageContext';
-
 import bgImage from './assets/farm-bg.jpg';
 
 import Login from './pages/Login';
@@ -29,7 +28,6 @@ function useCurrentUser() {
 function FarmLayout() {
   const { user } = useCurrentUser();
   if (!user) return <Navigate to="/login" replace />;
-
   return (
     <div className="app-container">
       <Sidebar />
@@ -49,7 +47,6 @@ function App() {
     const overlay = isLight
       ? 'linear-gradient(to bottom, rgba(248, 250, 249, 0.7), rgba(248, 250, 249, 0.95))'
       : 'linear-gradient(to bottom, rgba(6, 18, 12, 0.8), rgba(6, 18, 12, 0.95))';
-
     document.body.style.backgroundImage = `${overlay}, url(${bgImage})`;
     document.body.style.backgroundSize = 'cover';
     document.body.style.backgroundPosition = 'center';
@@ -61,11 +58,9 @@ function App() {
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
-          {/* PUBLIC */}
           <Route path="/shop" element={<Storefront />} />
           <Route path="/login" element={user ? <Navigate to={homeForRole} replace /> : <Login />} />
 
-          {/* PROTECTED — wrapped in FarmLayout */}
           <Route element={<FarmLayout />}>
             <Route path="/" element={isWorker ? <Navigate to="/inventory" replace /> : <Dashboard />} />
             <Route path="/herd" element={isWorker ? <Navigate to="/inventory" replace /> : <Herd />} />
