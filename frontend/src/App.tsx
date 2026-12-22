@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { LanguageProvider } from './LanguageContext';
 import bgImage from './assets/farm-bg.jpg';
 
+
 import Login from './pages/Login';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
